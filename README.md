@@ -1,21 +1,40 @@
 <p align="center"><img src="assets/icon.png" width="96" alt="CoolerLCD icon"></p>
 
-# CoolerLCD
+# CoolerLCD: LCD software for the ID-COOLING FX360 LCD AIO
 
-A small open-source Windows app for the round LCD on some liquid CPU coolers.
-Show temperatures and load in your own layout, or just a picture or animated GIF.
+A small open-source Windows app for the LCD on the **ID-COOLING FX360 LCD**
+liquid CPU cooler, and likely its sister models such as the **FX240 LCD**. Show
+CPU and GPU temperatures and load in your own layout, or just a picture or
+animated GIF, as a light alternative to the manufacturer's software.
 
 ![The CoolerLCD settings window](docs/screenshot.png)
 
 CoolerLCD is an independent project. It is not made, endorsed or supported by
 ID-COOLING or any other cooler manufacturer.
 
-## Supported hardware
+## Compatible coolers
+
+CoolerLCD works with a 240x240 screen that appears as USB HID device
+`2000:3000`.
+
+| Cooler | Status |
+|---|---|
+| ID-COOLING FX360 LCD | **Works**, tested on one unit |
+| ID-COOLING FX240 LCD | Should work, untested. [Other projects](https://github.com/w1n-ror/fx_lcd_software-for-linux) report the same USB ID |
+| ID-COOLING FX360 LCD PE | May work, untested. Same listed screen size; USB ID not confirmed |
+| White versions of the models above | May work, untested |
+| Other coolers using the same USB ID and protocol | May work, untested |
+| ID-COOLING SL360 / SL240 (2.1" screen) and FX360 TD / FX240 TD (temperature display) | Not supported: different screens |
+
+To check yours, open Device Manager, find the cooler under *Human Interface
+Devices*, and look for `VID_2000&PID_3000` under *Details > Hardware Ids*.
+Please [open an issue](https://github.com/Faddiie/CoolerLCD/issues) to say
+whether it worked.
+
+## Other hardware
 
 | Part | Status |
 |---|---|
-| ID-COOLING cooler with a round 1.5" 240x240 LCD (USB `2000:3000`) | Tested on one unit |
-| Other coolers using the same USB ID and protocol | Untested |
 | AMD Ryzen processor and Radeon graphics | Tested (Ryzen 7 9800X3D, RX 9070 XT) |
 | Intel processors; NVIDIA and Intel graphics | Read through LibreHardwareMonitor, untested here |
 
