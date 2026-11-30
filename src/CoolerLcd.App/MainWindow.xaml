@@ -1,0 +1,243 @@
+<Window x:Class="CoolerLcd.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CoolerLcd.App"
+        Title="CoolerLCD" Icon="/CoolerLCD;component/coolerlcd.ico" Width="1100" Height="760" MinWidth="820" MinHeight="520"
+        Background="#FF1B1E26">
+    <Window.Resources>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,6" />
+        </Style>
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Width" Value="130" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF96A2B9" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Background="#FF1B1E26">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" MinWidth="300" MaxWidth="520" />
+            <ColumnDefinition Width="3*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: the screen as it looks on the cooler -->
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Viewbox MaxWidth="480" MaxHeight="480" VerticalAlignment="Center">
+                <Border CornerRadius="124" Background="#FF000000" BorderBrush="#FF3A4052" BorderThickness="4">
+                    <Grid x:Name="Stage" Width="240" Height="240" Background="Transparent"
+                          MouseLeftButtonDown="StageDown" MouseMove="StageMove"
+                          MouseLeftButtonUp="StageUp" LostMouseCapture="StageLost">
+                        <Grid.Clip>
+                            <EllipseGeometry Center="120,120" RadiusX="120" RadiusY="120" />
+                        </Grid.Clip>
+                        <Image x:Name="Preview" Width="240" Height="240"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Path x:Name="Selection" Stroke="#FFFFFFFF" StrokeThickness="0.8"
+                              StrokeDashArray="3 2" IsHitTestVisible="False" />
+                    </Grid>
+                </Border>
+            </Viewbox>
+            <StackPanel Grid.Row="1">
+                <TextBlock Style="{StaticResource Hint}" TextAlignment="Center"
+                           Text="Drag items to move them. Drag the background to move the picture." />
+                <CheckBox x:Name="PictureOnlyBox" Content="Picture only (hide all readings)"
+                          HorizontalAlignment="Center" Margin="0,6" Click="ControlClicked" />
+                <TextBlock x:Name="ScreenStatus" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"
+                           Text="Starting…" />
+                <TextBlock x:Name="CpuHelp" Margin="0,8,0,0" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="#FFFFB41E" Visibility="Collapsed" />
+                <Button x:Name="DriverButton" HorizontalAlignment="Center" Margin="0,6,0,0"
+                        Visibility="Collapsed" Click="DriverClicked" />
+                <TextBlock x:Name="Problem" Margin="0,8,0,0" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="#FFFF7B72" Visibility="Collapsed" />
+                <Button x:Name="PauseButton" Content="Pause" Width="120" HorizontalAlignment="Center"
+                        Margin="0,10,0,0" Click="PauseClicked" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Right: settings -->
+        <TabControl Grid.Column="1" Margin="0,12,16,16">
+            <TabItem Header="Layout">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,0,16,12">
+                        <TextBlock Style="{StaticResource Heading}" Text="Start from a ready-made layout" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Use this layout" Margin="8,0,0,0"
+                                    Click="ApplyPreset" />
+                            <ComboBox x:Name="PresetBox" />
+                        </DockPanel>
+
+                        <TextBlock Style="{StaticResource Heading}" Text="Items on the screen" />
+                        <ListBox x:Name="ElementList" Height="190" SelectionChanged="ElementSelected">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                    <Setter Property="MinHeight" Value="0" />
+                                    <Setter Property="Padding" Value="8,2" />
+                                    <Setter Property="Margin" Value="0" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                        <WrapPanel Margin="0,6,0,0">
+                            <ComboBox x:Name="AddBox" Width="150" Margin="0,0,6,6" />
+                            <Button Content="Add" Margin="0,0,16,6" Click="AddElement" />
+                            <Button x:Name="DuplicateButton" Content="Duplicate" Margin="0,0,6,6"
+                                    Click="DuplicateElement" />
+                            <Button x:Name="RemoveButton" Content="Remove" Margin="0,0,16,6"
+                                    Click="RemoveElement" />
+                            <Button x:Name="BackButton" Content="Send back" Margin="0,0,6,6" Click="SendBack" />
+                            <Button x:Name="ForwardButton" Content="Bring forward" Margin="0,0,0,6"
+                                    Click="BringForward" />
+                        </WrapPanel>
+
+                        <StackPanel x:Name="ElementPanel">
+                            <TextBlock Style="{StaticResource Heading}" Text="Selected item" />
+                            <DockPanel x:Name="SourceRow" Margin="0,3">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Reading from" />
+                                <ComboBox x:Name="SourceBox" SelectionChanged="ElementChoiceChanged" />
+                            </DockPanel>
+                            <DockPanel x:Name="MetricRow" Margin="0,3">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Shows" />
+                                <ComboBox x:Name="MetricBox" SelectionChanged="ElementChoiceChanged" />
+                            </DockPanel>
+                            <DockPanel x:Name="TextRow" Margin="0,3">
+                                <TextBlock x:Name="TextLabel" Style="{StaticResource RowLabel}" />
+                                <TextBox x:Name="ElementText" MaxLength="60" TextChanged="ElementTextChanged" />
+                            </DockPanel>
+                            <local:SliderRow x:Name="XRow" Label="Across" Maximum="240" />
+                            <local:SliderRow x:Name="YRow" Label="Down" Maximum="240" />
+                            <local:SliderRow x:Name="SizeRow" Minimum="1" Maximum="120" />
+                            <local:SliderRow x:Name="LengthRow" Minimum="4" Maximum="240" />
+                            <local:SliderRow x:Name="StartRow" Label="Starts at" Maximum="359" Suffix="°" />
+                            <local:SliderRow x:Name="SweepRow" Label="Runs for" Minimum="-360" Maximum="360"
+                                             Suffix="°" />
+                            <CheckBox x:Name="BoldBox" Content="Bold" Margin="0,3" Click="ElementClicked" />
+                            <DockPanel Margin="0,3">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Color" />
+                                <CheckBox x:Name="AutoColorBox" Content="Automatic" Margin="0,0,12,0"
+                                          Click="ElementClicked" />
+                                <local:ColorButton x:Name="ElementColor" />
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Background">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,0,16,12">
+                        <TextBlock Style="{StaticResource Heading}" Text="Picture or animated GIF" />
+                        <DockPanel Margin="0,3">
+                            <Button DockPanel.Dock="Right" Content="Remove" Margin="6,0,0,0"
+                                    Click="ClearBackground" />
+                            <Button DockPanel.Dock="Right" Content="Choose…" Margin="6,0,0,0"
+                                    Click="ChooseBackground" />
+                            <TextBlock x:Name="BackgroundName" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Sizing" />
+                            <ComboBox x:Name="FitBox" SelectionChanged="ControlChanged" />
+                        </DockPanel>
+                        <local:SliderRow x:Name="ZoomRow" Label="Zoom" Minimum="25" Maximum="400" Suffix="%" />
+                        <local:SliderRow x:Name="OffsetXRow" Label="Move across" Minimum="-240" Maximum="240" />
+                        <local:SliderRow x:Name="OffsetYRow" Label="Move down" Minimum="-240" Maximum="240" />
+                        <local:SliderRow x:Name="DimRow" Label="Darken" Maximum="95" Suffix="%" />
+                        <Button Content="Centre the picture" HorizontalAlignment="Left" Margin="0,6"
+                                Click="CentrePicture" />
+                        <local:SliderRow x:Name="AnimationRow" Label="Animation limit" Minimum="1" Maximum="30"
+                                         Suffix=" fps" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Smoother animation uses more processor time. Very detailed animations may not reach the limit." />
+
+                        <TextBlock Style="{StaticResource Heading}" Text="Behind the picture" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Background color" />
+                            <local:ColorButton x:Name="BackgroundColorButton" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Style">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,0,16,12">
+                        <TextBlock Style="{StaticResource Heading}" Text="Text" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Font" />
+                            <ComboBox x:Name="FontBox" SelectionChanged="ControlChanged" />
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Temperature unit" />
+                            <ComboBox x:Name="UnitBox" SelectionChanged="ControlChanged" />
+                        </DockPanel>
+
+                        <TextBlock Style="{StaticResource Heading}" Text="Temperature colors" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Normal" />
+                            <local:ColorButton x:Name="CoolButton" />
+                        </DockPanel>
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Warm" />
+                            <local:ColorButton x:Name="WarmButton" />
+                        </DockPanel>
+                        <local:SliderRow x:Name="WarmRow" Label="Warm from" Minimum="30" Maximum="109"
+                                         Suffix=" °C" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Hot" />
+                            <local:ColorButton x:Name="HotButton" />
+                        </DockPanel>
+                        <local:SliderRow x:Name="HotRow" Label="Hot from" Minimum="31" Maximum="110"
+                                         Suffix=" °C" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Empty gauge" />
+                            <local:ColorButton x:Name="TrackButton" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Device and app">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,0,16,12">
+                        <TextBlock Style="{StaticResource Heading}" Text="Cooler screen" />
+                        <local:SliderRow x:Name="BrightnessRow" Label="Brightness" Maximum="100" Suffix="%" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Rotation" />
+                            <ComboBox x:Name="RotationBox" SelectionChanged="ControlChanged" />
+                        </DockPanel>
+                        <local:SliderRow x:Name="QualityRow" Label="Picture quality" Minimum="40" Maximum="95" />
+                        <local:SliderRow x:Name="FpsRow" Label="Resend still image" Minimum="1" Maximum="10"
+                                         Suffix="/s" />
+                        <CheckBox x:Name="ScreenOffBox" Content="Turn the screen off when the app exits"
+                                  Margin="0,4" Click="ControlClicked" />
+
+                        <TextBlock Style="{StaticResource Heading}" Text="Sensors" />
+                        <DockPanel Margin="0,3">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Graphics card" />
+                            <ComboBox x:Name="GpuBox" SelectionChanged="ControlChanged" />
+                        </DockPanel>
+                        <local:SliderRow x:Name="SensorRow" Label="Read every" Minimum="1" Maximum="10"
+                                         Suffix=" s" />
+
+                        <TextBlock Style="{StaticResource Heading}" Text="App" />
+                        <CheckBox x:Name="StartupBox" Content="Start with Windows, hidden in the tray"
+                                  Margin="0,4" Click="StartupClicked" />
+                        <Button Content="Restore all defaults" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                Click="RestoreDefaults" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

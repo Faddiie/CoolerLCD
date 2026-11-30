@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/CoolerLcd.Core/CoolerLcd.Core.csproj" />
+  <Project Path="src/CoolerLcd.App/CoolerLcd.App.csproj" />
+  <Project Path="src/CoolerLcd.Service/CoolerLcd.Service.csproj" />
+  <Project Path="tests/CoolerLcd.Tests/CoolerLcd.Tests.csproj" />
+</Solution>

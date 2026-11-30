@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>CoolerLCD.Service</AssemblyName>
+    <Product>CoolerLCD</Product>
+    <ApplicationIcon>..\..\assets\coolerlcd.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CoolerLcd.Core\CoolerLcd.Core.csproj" />
+  </ItemGroup>
+</Project>

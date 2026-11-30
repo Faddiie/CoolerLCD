@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>CoolerLCD</AssemblyName>
+    <Product>CoolerLCD</Product>
+    <ApplicationIcon>..\..\assets\coolerlcd.ico</ApplicationIcon>
+    <!-- The built-in Fluent theme is still marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Windows Forms is used only for the tray icon. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\coolerlcd.ico" Link="coolerlcd.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CoolerLcd.Core\CoolerLcd.Core.csproj" />
+  </ItemGroup>
+</Project>

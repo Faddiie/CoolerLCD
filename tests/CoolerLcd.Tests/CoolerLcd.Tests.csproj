@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A plain console runner, so that testing needs no extra packages. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CoolerLcd.App\CoolerLcd.App.csproj" />
+    <ProjectReference Include="..\..\src\CoolerLcd.Core\CoolerLcd.Core.csproj" />
+  </ItemGroup>
+</Project>
